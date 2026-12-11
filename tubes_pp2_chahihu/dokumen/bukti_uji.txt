@@ -1,0 +1,1 @@
+Minimal 12 kasus uji yang mencakup F1–F6, termasuk kondisi normal, masukan salah, batas, dan alur lintas modul. Catat input, hasil harapan, hasil aktual, status, serta bukti. Hubungkan pengujian dengan versi kode dan lingkungan.

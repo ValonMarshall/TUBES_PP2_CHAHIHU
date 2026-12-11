@@ -1,0 +1,1 @@
+Link GitHub dan ekspor git log --pretty=format:"%h %an %ad %s" --date=short. Jumlah commit per anggota bisa dicek dengan git shortlog -sn.

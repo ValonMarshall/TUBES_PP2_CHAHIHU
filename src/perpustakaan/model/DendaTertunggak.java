@@ -1,3 +1,6 @@
+package perpustakaan.model;
+
+
 /**
  * Satu baris di daftar denda. Ada dua macam: denda tercatat yang belum lunas,
  * dan denda berjalan untuk buku yang lewat jatuh tempo tetapi belum

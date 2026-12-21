@@ -1,0 +1,40 @@
+# ===== Konfigurasi berisi kata sandi (wajib diabaikan) =====
+db.properties
+.env
+# File contoh tetap ikut di-commit
+!db.properties.example
+
+# ===== Hasil build =====
+target/
+build/
+dist/
+out/
+bin/
+*.class
+
+# ===== Arsip hasil build =====
+*.jar
+*.war
+*.ear
+*.zip
+*.rar
+*.7z
+# Driver JDBC manual (jika tidak memakai Maven)
+!lib/*.jar
+
+# ===== VS Code =====
+.vscode/
+
+# ===== Log dan file sementara =====
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+hs_err_pid*
+replay_pid*
+
+# ===== File sistem operasi =====
+.DS_Store
+Thumbs.db
+desktop.ini

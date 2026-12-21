@@ -1,0 +1,2 @@
+Satu laporan mengikuti template laporan Proyek Akhir. Isinya mencakup laporan desain (analisis kebutuhan, class diagram,
+ERD, rancangan antarmuka) dan laporan ringkas (implementasi, bukti uji, tangkapan layar).

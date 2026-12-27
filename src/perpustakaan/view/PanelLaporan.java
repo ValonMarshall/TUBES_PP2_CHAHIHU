@@ -1,11 +1,15 @@
 package perpustakaan.view;
 
+
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.time.LocalDate;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
@@ -14,10 +18,16 @@ import perpustakaan.report.Laporan;
 import perpustakaan.report.PratinjauLaporan;
 import perpustakaan.util.Format;
 
-/** F6: laporan peminjaman dan laporan buku dengan pratinjau dan cetak. */
+
+/** F6: tiga laporan dengan pratinjau dan cetak. */
 class PanelLaporan extends JPanel {
 
+
     private static final long serialVersionUID = 1L;
+
+
+    private static final String SEMUA_KELAS = "Semua (siswa dan guru)";
+
 
     final JTextField isianAwal = new JTextField(10);
     final JTextField isianAkhir = new JTextField(10);
@@ -25,10 +35,14 @@ class PanelLaporan extends JPanel {
     final JTextField isianAwalBuku = new JTextField(10);
     final JTextField isianAkhirBuku = new JTextField(10);
     final JButton tombolPratinjauBuku = new JButton("Pratinjau");
+    final JComboBox<String> pilihanKelas = new JComboBox<>(new String[] {SEMUA_KELAS});
+    final JButton tombolPratinjauKeterlambatan = new JButton("Pratinjau");
     final JLabel pesan = Ui.labelPesan();
     transient PratinjauLaporan pratinjau;
 
+
     private final transient Layanan layanan;
+
 
     PanelLaporan(Layanan layanan) {
         super(new BorderLayout(8, 8));
@@ -39,6 +53,7 @@ class PanelLaporan extends JPanel {
         isianAkhir.setText(Format.tanggal(hariIni));
         isianAwalBuku.setText(Format.tanggal(hariIni.withDayOfYear(1)));
         isianAkhirBuku.setText(Format.tanggal(hariIni));
+
 
         JPanel peminjaman = new JPanel(new FlowLayout(FlowLayout.LEFT));
         peminjaman.setBorder(BorderFactory.createTitledBorder("Laporan peminjaman per periode"));
@@ -54,14 +69,43 @@ class PanelLaporan extends JPanel {
         buku.add(new JLabel("Tanggal akhir:"));
         buku.add(isianAkhirBuku);
         buku.add(tombolPratinjauBuku);
-        JPanel isi = new JPanel(new GridLayout(2, 1, 8, 8));
+        JPanel keterlambatan = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        keterlambatan.setBorder(BorderFactory.createTitledBorder("Laporan keterlambatan anggota"));
+        keterlambatan.add(new JLabel("Anggota / kelas:"));
+        keterlambatan.add(pilihanKelas);
+        keterlambatan.add(tombolPratinjauKeterlambatan);
+        JPanel isi = new JPanel(new GridLayout(3, 1, 8, 8));
         isi.add(peminjaman);
         isi.add(buku);
+        isi.add(keterlambatan);
+
 
         add(isi, BorderLayout.NORTH);
         tombolPratinjauPeminjaman.addActionListener(e -> laporanPeminjaman());
         tombolPratinjauBuku.addActionListener(e -> laporanBuku());
+        tombolPratinjauKeterlambatan.addActionListener(e -> laporanKeterlambatan());
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+                muatKelas();
+            }
+        });
     }
+
+
+    /** Daftar kelas dimuat ulang setiap kali menu Laporan dibuka, agar kelas baru ikut tampil. */
+    private void muatKelas() {
+        Object pilihanLama = pilihanKelas.getSelectedItem();
+        Pekerja.jalankan(pesan, "Daftar kelas gagal dimuat: ", () -> layanan.laporan().daftarKelas(), kelas -> {
+            pilihanKelas.removeAllItems();
+            pilihanKelas.addItem(SEMUA_KELAS);
+            for (String k : kelas) {
+                pilihanKelas.addItem(k);
+            }
+            pilihanKelas.setSelectedItem(pilihanLama);
+        }, tombolPratinjauKeterlambatan);
+    }
+
 
     private void laporanPeminjaman() {
         LocalDate awal;
@@ -77,6 +121,7 @@ class PanelLaporan extends JPanel {
                 tombolPratinjauPeminjaman);
     }
 
+
     private void laporanBuku() {
         LocalDate awal;
         LocalDate akhir;
@@ -89,6 +134,15 @@ class PanelLaporan extends JPanel {
         }
         Pekerja.jalankan(pesan, () -> layanan.laporan().buku(awal, akhir), this::tampilkan, tombolPratinjauBuku);
     }
+
+
+    private void laporanKeterlambatan() {
+        String pilihan = (String) pilihanKelas.getSelectedItem();
+        String kelas = SEMUA_KELAS.equals(pilihan) ? null : pilihan;
+        Pekerja.jalankan(pesan, () -> layanan.laporan().keterlambatan(kelas), this::tampilkan,
+                tombolPratinjauKeterlambatan);
+    }
+
 
     private void tampilkan(Laporan laporan) {
         Ui.bersih(pesan);

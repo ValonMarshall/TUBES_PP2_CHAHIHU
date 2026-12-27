@@ -1,6 +1,8 @@
 package perpustakaan.report;
 
+
 import static perpustakaan.service.UjiLogin.ditolak;
+
 
 import java.time.LocalDate;
 import perpustakaan.DbUji;
@@ -10,14 +12,16 @@ import perpustakaan.dao.PeminjamanDaoMysql;
 import perpustakaan.dao.PengembalianDaoMysql;
 import perpustakaan.util.Format;
 
-/** Uji laporan peminjaman per periode (U19, U20) dan laporan buku yang dipinjam. */
+/** Uji laporan peminjaman per periode (U19, U20) dan laporan keterlambatan per kelas. */
 public class UjiLaporan {
+
 
     public static void main(String[] args) throws Exception {
         DbUji.reset();
         LocalDate hariIni = LocalDate.now();
         LaporanService layanan = new LaporanService(new PeminjamanDaoMysql(), new PengembalianDaoMysql(),
                 new AnggotaDaoMysql(), () -> hariIni);
+
 
         LaporanPeminjaman baru = layanan.peminjaman(hariIni.minusDays(12), hariIni);
         Uji.sama("U19 periode pertama: 2 transaksi", 2, baru.getTotalTransaksi());
@@ -35,6 +39,7 @@ public class UjiLaporan {
                 Format.tanggal(((java.sql.Date) DbUji.nilai("SELECT k.tanggal_kembali FROM pengembalian k "
                         + "JOIN detail_peminjaman d ON d.id_detail = k.id_detail WHERE d.id_peminjaman = 4")).toLocalDate()),
                 nilai(lama, 4, 6));
+
 
         LaporanBuku buku = layanan.buku(hariIni.minusDays(60), hariIni);
         Uji.sama("laporan buku: total sama dengan jumlah buku dipinjam",
@@ -60,11 +65,28 @@ public class UjiLaporan {
                 () -> layanan.peminjaman(hariIni, hariIni.minusDays(1)));
         ditolak("tanggal kosong", "Tanggal awal dan tanggal akhir wajib diisi.", () -> layanan.peminjaman(null, hariIni));
 
+
+        LaporanKeterlambatan semua = layanan.keterlambatan(null);
+        Uji.sama("terlambat semua anggota, termasuk guru", 3, semua.getTotalBuku());
+        Uji.sama("denda: 2000 tercatat + 1500 perkiraan", 3500, semua.getTotalDenda());
+        Uji.sama("ringkasan keterlambatan", "Total buku terlambat: 3    Total denda keterlambatan: Rp3.500",
+                semua.getRingkasan());
+        boolean adaGuru = false;
+        for (int i = 0; i < semua.getModel().getRowCount(); i++) {
+            adaGuru |= "GURU".equals(semua.getModel().getValueAt(i, 3)) && "-".equals(semua.getModel().getValueAt(i, 0));
+        }
+        Uji.cek("guru tampil dengan jenis GURU dan kelas -", adaGuru);
+        LaporanKeterlambatan xipa1 = layanan.keterlambatan("X IPA 1");
+        Uji.sama("terlambat kelas X IPA 1", 1, xipa1.getTotalBuku());
+        Uji.sama("keterangan kelas", "Siswa kelas X IPA 1", xipa1.getParameter());
+        Uji.sama("keterangan semua anggota", "Semua anggota (siswa dan guru)", semua.getParameter());
+        Uji.sama("kolom tanggal bertipe LocalDate", LocalDate.class, semua.getModel().getColumnClass(5));
         Uji.sama("format rupiah", "Rp1.250.000", Format.rupiah(1250000));
+        Uji.sama("daftar kelas untuk pilihan", 2, layanan.daftarKelas().size());
         Uji.selesai();
     }
 
-    /** Nilai satu kolom pada baris transaksi {@code idPeminjaman}. */
+     /** Nilai satu kolom pada baris transaksi {@code idPeminjaman}. */
     private static Object nilai(LaporanPeminjaman laporan, int idPeminjaman, int kolom) {
         for (int i = 0; i < laporan.getModel().getRowCount(); i++) {
             if (laporan.getModel().getBaris(i).idPeminjaman() == idPeminjaman) {

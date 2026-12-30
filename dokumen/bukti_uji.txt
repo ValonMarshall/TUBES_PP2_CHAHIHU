@@ -1,1 +1,37 @@
-Minimal 12 kasus uji yang mencakup F1–F6, termasuk kondisi normal, masukan salah, batas, dan alur lintas modul. Catat input, hasil harapan, hasil aktual, status, serta bukti. Hubungkan pengujian dengan versi kode dan lingkungan.
+﻿Tanggal Uji : 30-12-2026
+Commit      : 9a64d6a
+Database    : MySQL 8.4.3 (Laragon 8.1)
+Versi JDK   : java version "27.0.1.0.3" 2026-10-25
+              Java(TM) SE Runtime Environment (build 27.0.1.0.3+1-2)
+              Java HotSpot(TM) 64-Bit Server VM (build 27.0.1.0.3+1-2, mixed mode, sharing)
+---------------------------------------------------------------------------
+
+== perpustakaan.model.UjiAnggota
+Rekap: 18 lulus, 0 gagal
+== perpustakaan.model.UjiEksemplar
+Rekap: 16 lulus, 0 gagal
+== perpustakaan.report.UjiLaporan
+Rekap: 29 lulus, 0 gagal
+== perpustakaan.service.UjiAnggotaService
+Rekap: 31 lulus, 0 gagal
+== perpustakaan.service.UjiBukuService
+Rekap: 24 lulus, 0 gagal
+== perpustakaan.service.UjiDendaService
+Rekap: 17 lulus, 0 gagal
+== perpustakaan.service.UjiLogin
+Rekap: 21 lulus, 0 gagal
+== perpustakaan.service.UjiPeminjamanService
+Rekap: 24 lulus, 0 gagal
+== perpustakaan.service.UjiPengembalianService
+Rekap: 17 lulus, 0 gagal
+== perpustakaan.UjiSkemaDanData
+Rekap: 15 lulus, 0 gagal
+== perpustakaan.util.UjiHashSandi
+Rekap: 9 lulus, 0 gagal
+== perpustakaan.util.UjiKoneksi
+Rekap: 4 lulus, 0 gagal
+== perpustakaan.util.UjiPesanDb
+Rekap: 8 lulus, 0 gagal
+== perpustakaan.view.UjiGui
+Rekap: 72 lulus, 0 gagal
+SEMUA UJI LULUS

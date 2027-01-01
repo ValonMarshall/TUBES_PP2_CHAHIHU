@@ -1,1 +1,7 @@
-Link GitHub dan ekspor git log --pretty=format:"%h %an %ad %s" --date=short. Jumlah commit per anggota bisa dicek dengan git shortlog -sn.
+Link GitHub     : https://github.com/ValonMarshall/TUBES_PP2_CHAHIHU
+ekspor git log  :
+
+
+
+
+Jumlah commit per anggota bisa dicek dengan git shortlog -sn.
